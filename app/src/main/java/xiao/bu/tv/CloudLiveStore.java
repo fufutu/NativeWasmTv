@@ -539,6 +539,26 @@ final class CloudLiveStore {
                 }
             }
         }
+        // >>> 新增开始
+        File[] anchorFiles = anchorsDir.listFiles();
+        if (anchorFiles != null) {
+            for (File file : anchorFiles) {
+                if (!file.getName().endsWith(".json")) {
+                    continue;
+                }
+                JSONObject json = readJson(file);
+                if (json == null) {
+                    continue;
+                }
+                double t0 = json.optDouble("t0", 0);
+                if (t0 > 0) {
+                    String channelId = file.getName()
+                            .substring(0, file.getName().length() - 5);
+                    anchors.put(channelId, t0);
+                }
+            }
+        }
+        // <<< 新增结束
         String saved = readText(playlistFile);
         if (saved != null) {
             playlistText = saved;
