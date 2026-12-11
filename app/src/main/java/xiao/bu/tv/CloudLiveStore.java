@@ -729,12 +729,21 @@ final class CloudLiveStore {
             }
         });
     }
-
-    double anchor(String channelId, boolean reset) {
+double anchor(String channelId, boolean reset) {
         double now = System.currentTimeMillis() / 1000.0;
         synchronized (cacheLock) {
             if (!reset) {
                 Double existing = anchors.get(channelId);
+                if (existing == null) {
+                    JSONObject json = readJson(new File(anchorsDir, channelId + ".json"));
+                    if (json != null) {
+                        double t0 = json.optDouble("t0", 0);
+                        if (t0 > 0) {
+                            anchors.put(channelId, t0);
+                            existing = t0;
+                        }
+                    }
+                }
                 if (existing != null) {
                     return existing;
                 }
@@ -744,6 +753,7 @@ final class CloudLiveStore {
             return now;
         }
     }
+
 
     void setAuthorizationListener(CloudLiveApi.AuthorizationListener listener) {
         api.setAuthorizationListener(listener);
